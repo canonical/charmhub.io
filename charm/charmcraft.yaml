@@ -41,6 +41,14 @@ config:
       description: The U1 SSO login url
       default: https://login.ubuntu.com
       type: string
+    publishergw-url:
+      description: "Base URL for Publisher Gateway API"
+      default: "https://api.charmhub.io"
+      type: string
+    devicegw-url:
+      description: "Base URL for Device Gateway API"
+      default: "https://api.snapcraft.io/"
+      type: string
     solutions-api-base:
       description: The base URL for the solutions service API
       default: http://solutions.staging.charmhub.io/api
