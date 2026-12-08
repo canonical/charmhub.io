@@ -2,6 +2,7 @@ from redis_cache.cache_utility import redis_cache
 from canonicalwebteam.exceptions import (
     PublisherMacaroonRefreshRequired,
     StoreApiError,
+    StoreApiResourceNotFound,
     StoreApiResponseError,
     StoreApiResponseErrorList,
 )
@@ -126,6 +127,11 @@ def get_package_unlisted(entity_name):
             entity_name, fields=["result.unlisted"]
         )
         unlisted = details.get("result", {}).get("unlisted", False)
+    except StoreApiResourceNotFound:
+        # Callers have confirmed the package already exists through Publisher APIs
+        # (get_package_metadata, get_account_packages); hence a 404 here means it 
+        # is not publicly available (i.e. never released, hence 'unlisted')
+        unlisted = True
     except StoreApiResponseErrorList:
         unlisted = False
     redis_cache.set(key, unlisted, ttl=300)
