@@ -6,6 +6,7 @@ from unittest.mock import call, patch
 
 from canonicalwebteam.exceptions import (
     PublisherMacaroonRefreshRequired,
+    StoreApiResourceNotFound,
     StoreApiResponseErrorList,
 )
 
@@ -86,6 +87,27 @@ class TestPublisherViews(unittest.TestCase):
             res.json,
             {"success": True, "data": mock_get_package_metadata.return_value},
         )
+
+    @patch("webapp.store_api.device_gateway.get_item_details")
+    @patch("webapp.store_api.publisher_gateway.get_package_metadata")
+    def test_get_package_unreleased_charm(
+        self, mock_get_package_metadata, mock_get_item_details
+    ):
+        mock_get_package_metadata.return_value = {"name": "unreleased-entity"}
+        mock_get_item_details.side_effect = StoreApiResourceNotFound
+
+        res = self.client.get("/api/packages/unreleased-entity")
+
+        self.assertEqual(res.status_code, 200)
+        self.assertTrue(res.json["data"]["unlisted"])
+
+    @patch("webapp.store_api.publisher_gateway.get_package_metadata")
+    def test_get_publisher_nonexistent_charm(self, mock_get_package_metadata):
+        mock_get_package_metadata.side_effect = StoreApiResourceNotFound
+
+        res = self.client.get("/nonexistent-entity/settings")
+
+        self.assertEqual(res.status_code, 404)
 
     @patch("webapp.publisher.views.redis_cache.delete")
     @patch("webapp.store_api.publisher_gateway.update_package_metadata")
