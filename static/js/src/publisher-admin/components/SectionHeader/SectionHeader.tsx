@@ -9,7 +9,7 @@ function SectionHeader() {
   return (
     <section className="p-strip--grey is-shallow">
       <div className="u-fixed-width">
-        <a href="/charms">&lsaquo;&nbsp;My charms &amp; bundles</a>
+        <a href="/charms">&lsaquo;&nbsp;My charms, bundles and solutions</a>
         {packageData && (
           <h1 className="p-heading--3">
             {packageData?.name}{" "}
