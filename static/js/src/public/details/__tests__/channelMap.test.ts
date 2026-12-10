@@ -122,6 +122,26 @@ describe("channelMap", () => {
     expect(window.location.href).toEqual("/?channel=latest/candidate");
   });
 
+  test("should keep ?channel=latest/stable when the default channel is another track", () => {
+    buttonEl.setAttribute("data-default-channel", "14/stable");
+    channelMap("test-package", buttonEl);
+
+    fireEvent.click(buttonEl);
+    fireEvent.click(channelsToBeFiltered[0]);
+
+    expect(window.location.href).toEqual("/?channel=latest/stable");
+  });
+
+  test("should drop the channel param when selecting the default channel", () => {
+    buttonEl.setAttribute("data-default-channel", "latest/stable");
+    channelMap("test-package", buttonEl);
+
+    fireEvent.click(buttonEl);
+    fireEvent.click(channelsToBeFiltered[0]);
+
+    expect(window.location.href).toEqual("/");
+  });
+
   test("should apply architecture and base filters correctly", async () => {
     fireEvent.change(archFilterEl, { target: { value: "arm64" } });
     fireEvent.change(baseFilterEl, { target: { value: "20.04" } });

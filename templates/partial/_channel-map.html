@@ -1,8 +1,8 @@
 <div class="p-charm-header__container">
   <div style="position: relative;">
-    <button class="p-button has-icon p-channel-map__button" data-controls="channel-map-versions" aria-controls="channel-map-versions" data-js="channel-map">
+    {% set default_channel = package["default-release"].channel %}
+    <button class="p-button has-icon p-channel-map__button" data-controls="channel-map-versions" aria-controls="channel-map-versions" data-js="channel-map" data-default-channel="{{ default_channel.get('track', 'latest') }}/{{ default_channel.risk }}">
       <span data-js="channel-map-selected">
-        {% set default_channel = package["default-release"].channel %}
         {{ default_channel.name }} {{ package.store_front.channel_map[default_channel.get("track", "latest")][default_channel.risk].latest.version }}
       </span>
       <i class="p-icon--chevron-down"></i>

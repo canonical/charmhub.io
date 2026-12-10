@@ -33,10 +33,12 @@ const init = (packageName: string, channelMapButton: HTMLElement) => {
   const selectChannel = (track: string, channel: string) => {
     const page = window.location.pathname;
 
-    if (track === "latest" && channel === "stable") {
+    const selected = `${track}/${channel}`;
+
+    if (selected === channelMapButton.dataset.defaultChannel) {
       window.location.href = `${page}`;
     } else {
-      window.location.href = `${page}?channel=${track}/${channel}`;
+      window.location.href = `${page}?channel=${selected}`;
     }
   };
 
