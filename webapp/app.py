@@ -118,6 +118,12 @@ def icon_validator():
     return render_template("icon-validator.html")
 
 
+@app.get("/icons/<name>.svg")
+def pragma_icon(name):
+    # Reserve only SVG paths, so /icons can still be a charm name.
+    return app.send_static_file(f"icons/{name}.svg")
+
+
 @app.route("/sitemap.xml")
 def site_map():
     xml_sitemap = render_template(
