@@ -1,6 +1,7 @@
 import react from "@vitejs/plugin-react-swc";
 import { defineConfig, loadEnv } from "vite";
 import autoprefixer from "autoprefixer";
+import postcss from "postcss";
 import prismjsPlugin from "vite-plugin-prismjs-plus";
 import vitePluginDetectInput from "./vitePluginDetectInput";
 
@@ -11,12 +12,12 @@ const vanillaComponentStyles =
   /node_modules\/@canonical\/(react-components|store-components)\//;
 const layerVanillaComponents = {
   postcssPlugin: "layer-vanilla-components",
-  Once(root, { AtRule }) {
+  Once(root) {
     if (!vanillaComponentStyles.test(root.source?.input.file ?? "")) {
       return;
     }
 
-    const layer = new AtRule({ name: "layer", params: "vanilla" });
+    const layer = postcss.atRule({ name: "layer", params: "vanilla" });
     layer.append(root.nodes.slice());
     root.append(layer);
   },
