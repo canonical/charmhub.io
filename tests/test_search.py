@@ -132,6 +132,36 @@ class TestAllSearchView(TestCase):
         )
 
     @responses.activate
+    @patch("webapp.search.views.search_bundles", return_value=["bundle"])
+    @patch("webapp.search.views.search_charms", return_value=["charm"])
+    @patch("webapp.search.views.redis_cache")
+    @patch("webapp.search.logic.redis_cache")
+    def test_forum_outage_with_and_without_docs(
+        self, cache, search_cache, charms, bundles
+    ):
+        cache.get.return_value = search_cache.get.return_value = None
+        responses.get("https://discourse.charmhub.io/search.json", status=503)
+        docs_url = "https://canonical.com/juju/docs/juju-cli/_/api/v3/search/"
+        responses.get(docs_url, status=502)
+        responses.get(docs_url, json={"results": [{"path": "/3.6/"}]})
+
+        with self.assertLogs("webapp.search.views", level="ERROR"):
+            response = self.client.get("/all-search.json?q=postgresql")
+            recovered = self.client.get("/all-search.json?q=postgresql")
+            forum = self.client.get("/all-topics?q=postgresql")
+
+        for result in (response, recovered):
+            self.assertEqual(result.status_code, 200)
+            self.assertEqual(result.json["charms"], ["charm"])
+            self.assertEqual(result.json["bundles"], ["bundle"])
+            self.assertEqual(result.json["topics"], [])
+            self.assertTrue(result.json["topics_unavailable"])
+        self.assertTrue(response.json["docs_unavailable"])
+        self.assertEqual(recovered.json["docs"][0]["path"], "/3.6/")
+        self.assertEqual(forum.status_code, 502)
+        search_cache.set.assert_not_called()
+
+    @responses.activate
     @patch("webapp.search.logic.redis_cache")
     def test_docs_invalid_json(self, cache):
         cache.get.return_value = None

@@ -35,6 +35,7 @@ function App() {
     docs: [],
     docs_unavailable: false,
     topics: [],
+    topics_unavailable: false,
   });
 
   useEffect(() => {
@@ -202,6 +203,8 @@ function App() {
             </h3>
             {loading ? (
               <Spinner />
+            ) : results.topics_unavailable ? (
+              <p>Forum search is temporarily unavailable.</p>
             ) : topics.length ? (
               topics.map((topic: DiscourseTopic) => (
                 <Col size={12} key={topic.id}>

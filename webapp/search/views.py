@@ -47,14 +47,21 @@ def all_search_json():
     result = {
         "charms": search_charms(term)[:limit],
         "bundles": search_bundles(term)[:limit],
-        "topics": search_topics(term, 1, False)[:limit],
     }
+    try:
+        result["topics"] = search_topics(term, 1, False)[:limit]
+    except RequestException:
+        logger.exception("Forum search failed")
+        result.update(topics=[], topics_unavailable=True)
     try:
         result["docs"] = search_docs(term)[:limit]
     except RequestException:
         logger.exception("Juju documentation search failed")
-        return jsonify(**result, docs=[], docs_unavailable=True)
-    redis_cache.set(key, result, ttl=600)
+        result.update(docs=[], docs_unavailable=True)
+    if not (
+        result.get("topics_unavailable") or result.get("docs_unavailable")
+    ):
+        redis_cache.set(key, result, ttl=600)
     return jsonify(result)
 
 
@@ -110,7 +117,11 @@ def all_topics():
     if topics:
         return jsonify(topics)
 
-    all_topics = search_topics(search_term, page, True)[:limit]
+    try:
+        all_topics = search_topics(search_term, page, True)[:limit]
+    except RequestException:
+        logger.exception("Forum search failed")
+        return jsonify(error="Forum search unavailable"), 502
     total_pages = -(len(all_topics) // -limit)
     start = (page - 1) * limit
     end = start + limit
