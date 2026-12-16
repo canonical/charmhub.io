@@ -25,6 +25,7 @@ type Documentation = {
 function App() {
   const search = new URLSearchParams(window.location.search).get("q");
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
   const [term, setTerm] = useState(search || "");
 
@@ -32,15 +33,24 @@ function App() {
     charms: [],
     bundles: [],
     docs: [],
+    docs_unavailable: false,
     topics: [],
   });
 
   useEffect(() => {
     if (!search) return;
-    fetch(`/all-search.json?q=${search}&limit=4`)
-      .then((response) => response.json())
+    fetch(`/all-search.json?q=${encodeURIComponent(search)}&limit=4`)
+      .then((response) => {
+        if (!response.ok) throw new Error("Search failed");
+        return response.json();
+      })
       .then((data) => {
         setResults(data);
+      })
+      .catch(() => {
+        setFailed(true);
+      })
+      .finally(() => {
         setLoading(false);
       });
   }, []);
@@ -78,7 +88,12 @@ function App() {
           </form>
         </div>
       </section>
-      {search && (
+      {failed && (
+        <div className="row" role="alert">
+          Search is temporarily unavailable. Please try again.
+        </div>
+      )}
+      {search && !failed && (
         <div className="row">
           <section className="p-section">
             <h3>
@@ -144,13 +159,17 @@ function App() {
           </section>
           <section className="p-section">
             <h3>
-              <a href={`https://juju.is/docs/search?q=${search}`}>
+              <a
+                href={`https://canonical.com/juju/docs/search?q=${encodeURIComponent(search)}`}
+              >
                 Documentation &rsaquo;
               </a>
             </h3>
             <div>
               {loading ? (
                 <Spinner />
+              ) : results.docs_unavailable ? (
+                <p>Documentation search is temporarily unavailable.</p>
               ) : docs.length ? (
                 docs.map((doc: Documentation) => (
                   <Col size={12} key={doc.path}>

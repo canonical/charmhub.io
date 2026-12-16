@@ -6,6 +6,7 @@ from flask import (
     render_template,
 )
 from redis_cache.cache_utility import redis_cache
+from requests import RequestException
 from webapp.config import SEARCH_FIELDS
 from webapp.search.logic import (
     search_docs,
@@ -46,9 +47,13 @@ def all_search_json():
     result = {
         "charms": search_charms(term)[:limit],
         "bundles": search_bundles(term)[:limit],
-        "docs": search_docs(term)[:limit],
         "topics": search_topics(term, 1, False)[:limit],
     }
+    try:
+        result["docs"] = search_docs(term)[:limit]
+    except RequestException:
+        logger.exception("Juju documentation search failed")
+        return jsonify(**result, docs=[], docs_unavailable=True)
     redis_cache.set(key, result, ttl=600)
     return jsonify(result)
 
@@ -84,7 +89,11 @@ def all_docs():
     search_term = request.args.get("q")
     limit = int(request.args.get("limit", 50))
 
-    docs = search_docs(search_term)[:limit]
+    try:
+        docs = search_docs(search_term)[:limit]
+    except RequestException:
+        logger.exception("Juju documentation search failed")
+        return jsonify(error="Documentation search unavailable"), 502
 
     return jsonify({"docs": docs})
 

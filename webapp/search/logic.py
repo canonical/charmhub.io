@@ -7,7 +7,7 @@ from webapp.observability.utils import trace_function
 from webapp.store_api import publisher_gateway
 
 DISCOURSE_URL = "https://discourse.charmhub.io"
-DOCS_URL = "https://canonical-juju.readthedocs-hosted.com/"
+DOCS_URL = "https://canonical.com/juju/docs/juju-cli"
 
 
 @trace_function
@@ -123,33 +123,28 @@ def search_topics(
 
 
 @trace_function
-def search_docs(term: str) -> dict:
-    """
-    Fetches documentation from discourse from the doc category and
-    a specific search term.
-
-    Parameters:
-        search_term (str): The search term used to find relevant documentation.
-        page (int): The page number of the search results to retrieve.
-        see_all (bool, optional): If True, retrieves all available search
-        results. If False (default), returns a limited number of results
-        (5 posts and topics).
-
-    Returns:
-        dict: A dictionary containing the retrieved dtopics.
-    """
+def search_docs(term: str) -> list:
+    """Search the public Juju documentation via Read the Docs."""
     key = ("search-docs", {"q": term})
     results = redis_cache.get(key, expected_type=list)
     if results:
         return results
-    search_url = (
-        f"{DOCS_URL}/_/api/v3/search/?q=project%3Acanonical-juju+{term}"
+    resp = requests.get(
+        f"{DOCS_URL}/_/api/v3/search/",
+        params={"q": f"project:canonical-juju-1 {term}"},
+        timeout=5,
     )
-
-    resp = requests.get(search_url)
+    resp.raise_for_status()
     data = resp.json()
 
-    results = data.get("results", [])
+    results = data.get("results") if isinstance(data, dict) else None
+    if not isinstance(results, list) or not all(
+        isinstance(result, dict) for result in results
+    ):
+        raise requests.RequestException("Invalid Juju documentation results")
+    # The API returns a private Read the Docs host for public pages.
+    for result in results:
+        result["domain"] = DOCS_URL
     redis_cache.set(key, results, ttl=3600)
 
     return results
