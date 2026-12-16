@@ -125,7 +125,7 @@ def search_topics(
 @trace_function
 def search_docs(term: str) -> list:
     """Search the public Juju documentation via Read the Docs."""
-    key = ("search-docs", {"q": term})
+    key = ("search-docs-v2", {"q": term})
     results = redis_cache.get(key, expected_type=list)
     if results:
         return results

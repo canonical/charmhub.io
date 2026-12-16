@@ -92,7 +92,16 @@ class TestAllSearchView(TestCase):
     def test_docs_outage_and_recovery(
         self, charms, bundles, topics, docs_cache, search_cache
     ):
-        docs_cache.get.return_value = search_cache.get.return_value = None
+        def legacy_cache(key, expected_type):
+            if key == ("search-docs", {"q": "postgresql"}):
+                return sample_docs["docs"]
+            if key == ("all-search-json", {"q": "postgresql", "limit": 5}):
+                return sample_docs
+            return None
+
+        docs_cache.get.side_effect = search_cache.get.side_effect = (
+            legacy_cache
+        )
         public_url = "https://canonical.com/juju/docs/juju-cli"
         url = f"{public_url}/_/api/v3/search/"
         matcher = responses.matchers.query_param_matcher(
