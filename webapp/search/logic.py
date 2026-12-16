@@ -7,7 +7,22 @@ from webapp.observability.utils import trace_function
 from webapp.store_api import publisher_gateway
 
 DISCOURSE_URL = "https://discourse.charmhub.io"
-DOCS_URL = "https://canonical-juju.readthedocs-hosted.com/"
+DOCS_URL = "https://canonical.com/juju/docs/juju-cli"
+
+
+def _fetch_topics(query: str, page: int) -> dict:
+    response = requests.get(
+        f"{DISCOURSE_URL}/search.json",
+        params={"q": query, "page": page},
+        timeout=5,
+    )
+    response.raise_for_status()
+    data = response.json()
+    if not isinstance(data, dict) or not isinstance(data.get("topics"), list):
+        raise requests.RequestException("Invalid forum search results")
+    if data["topics"] and not isinstance(data.get("posts"), list):
+        raise requests.RequestException("Missing forum posts")
+    return data
 
 
 @trace_function
@@ -41,15 +56,13 @@ def search_topics(
         if cached_page:
             return cached_page
         else:
-            resp = requests.get(
-                f"{DISCOURSE_URL}/search.json?q={query}&page={page}"
-            )
-            topics = resp.json().get("topics", [])
+            data = _fetch_topics(query, page)
+            topics = data["topics"]
             for topic in topics:
                 post = next(
                     (
                         post
-                        for post in resp.json()["posts"]
+                        for post in data["posts"]
                         if post["topic_id"] == topic["id"]
                     ),
                     None,
@@ -79,10 +92,7 @@ def search_topics(
             page += 1
             continue
 
-        resp = requests.get(
-            f"{DISCOURSE_URL}/search.json?q={query}&page={page}"
-        )
-        data = resp.json()
+        data = _fetch_topics(query, page)
         topics = data.get("topics", [])
 
         if topics:
@@ -105,12 +115,10 @@ def search_topics(
             if cached_next_topics:
                 next_topics = cached_next_topics
             else:
-                next_resp = requests.get(
-                    f"{DISCOURSE_URL}/search.json?q={query}&page={page}"
-                )
+                next_data = _fetch_topics(query, page)
                 next_topics = [
                     topic
-                    for topic in next_resp.json().get("topics", [])
+                    for topic in next_data["topics"]
                     if topic["category_id"] != 22
                 ]
                 redis_cache.set(key, next_topics, ttl=3600)
@@ -123,33 +131,28 @@ def search_topics(
 
 
 @trace_function
-def search_docs(term: str) -> dict:
-    """
-    Fetches documentation from discourse from the doc category and
-    a specific search term.
-
-    Parameters:
-        search_term (str): The search term used to find relevant documentation.
-        page (int): The page number of the search results to retrieve.
-        see_all (bool, optional): If True, retrieves all available search
-        results. If False (default), returns a limited number of results
-        (5 posts and topics).
-
-    Returns:
-        dict: A dictionary containing the retrieved dtopics.
-    """
-    key = ("search-docs", {"q": term})
+def search_docs(term: str) -> list:
+    """Search the public Juju documentation via Read the Docs."""
+    key = ("search-docs-v2", {"q": term})
     results = redis_cache.get(key, expected_type=list)
     if results:
         return results
-    search_url = (
-        f"{DOCS_URL}/_/api/v3/search/?q=project%3Acanonical-juju+{term}"
+    resp = requests.get(
+        f"{DOCS_URL}/_/api/v3/search/",
+        params={"q": f"project:canonical-juju-1 {term}"},
+        timeout=5,
     )
-
-    resp = requests.get(search_url)
+    resp.raise_for_status()
     data = resp.json()
 
-    results = data.get("results", [])
+    results = data.get("results") if isinstance(data, dict) else None
+    if not isinstance(results, list) or not all(
+        isinstance(result, dict) for result in results
+    ):
+        raise requests.RequestException("Invalid Juju documentation results")
+    # The API returns a private Read the Docs host for public pages.
+    for result in results:
+        result["domain"] = DOCS_URL
     redis_cache.set(key, results, ttl=3600)
 
     return results

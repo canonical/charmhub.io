@@ -6,6 +6,7 @@ from flask import (
     render_template,
 )
 from redis_cache.cache_utility import redis_cache
+from requests import RequestException
 from webapp.config import SEARCH_FIELDS
 from webapp.search.logic import (
     search_docs,
@@ -39,17 +40,28 @@ def all_search_json():
 
     if not term:
         return {"error": "No search term provided"}
-    key = ("all-search-json", {"q": term, "limit": limit})
+    key = ("all-search-json-v2", {"q": term, "limit": limit})
     result = redis_cache.get(key, expected_type=dict)
     if result:
         return jsonify(result)
     result = {
         "charms": search_charms(term)[:limit],
         "bundles": search_bundles(term)[:limit],
-        "docs": search_docs(term)[:limit],
-        "topics": search_topics(term, 1, False)[:limit],
     }
-    redis_cache.set(key, result, ttl=600)
+    try:
+        result["topics"] = search_topics(term, 1, False)[:limit]
+    except RequestException:
+        logger.exception("Forum search failed")
+        result.update(topics=[], topics_unavailable=True)
+    try:
+        result["docs"] = search_docs(term)[:limit]
+    except RequestException:
+        logger.exception("Juju documentation search failed")
+        result.update(docs=[], docs_unavailable=True)
+    if not (
+        result.get("topics_unavailable") or result.get("docs_unavailable")
+    ):
+        redis_cache.set(key, result, ttl=600)
     return jsonify(result)
 
 
@@ -84,7 +96,11 @@ def all_docs():
     search_term = request.args.get("q")
     limit = int(request.args.get("limit", 50))
 
-    docs = search_docs(search_term)[:limit]
+    try:
+        docs = search_docs(search_term)[:limit]
+    except RequestException:
+        logger.exception("Juju documentation search failed")
+        return jsonify(error="Documentation search unavailable"), 502
 
     return jsonify({"docs": docs})
 
@@ -101,7 +117,11 @@ def all_topics():
     if topics:
         return jsonify(topics)
 
-    all_topics = search_topics(search_term, page, True)[:limit]
+    try:
+        all_topics = search_topics(search_term, page, True)[:limit]
+    except RequestException:
+        logger.exception("Forum search failed")
+        return jsonify(error="Forum search unavailable"), 502
     total_pages = -(len(all_topics) // -limit)
     start = (page - 1) * limit
     end = start + limit

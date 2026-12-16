@@ -83,6 +83,97 @@ class TestAllSearchView(TestCase):
     def setUp(self):
         self.client = app.test_client()
 
+    @responses.activate
+    @patch("webapp.search.views.redis_cache")
+    @patch("webapp.search.logic.redis_cache")
+    @patch("webapp.search.views.search_topics", return_value=[{"id": 1}])
+    @patch("webapp.search.views.search_bundles", return_value=["bundle"])
+    @patch("webapp.search.views.search_charms", return_value=["charm"])
+    def test_docs_outage_and_recovery(
+        self, charms, bundles, topics, docs_cache, search_cache
+    ):
+        def legacy_cache(key, expected_type):
+            if key == ("search-docs", {"q": "postgresql"}):
+                return sample_docs["docs"]
+            if key == ("all-search-json", {"q": "postgresql", "limit": 5}):
+                return sample_docs
+            return None
+
+        docs_cache.get.side_effect = search_cache.get.side_effect = (
+            legacy_cache
+        )
+        public_url = "https://canonical.com/juju/docs/juju-cli"
+        url = f"{public_url}/_/api/v3/search/"
+        matcher = responses.matchers.query_param_matcher(
+            {"q": "project:canonical-juju-1 postgresql"}
+        )
+        responses.get(url, status=404, body="Not found", match=[matcher])
+        responses.get(
+            url,
+            json={"results": [{"path": "/3.6/tutorial/"}]},
+            match=[matcher],
+        )
+        with self.assertLogs("webapp.search.views", level="ERROR"):
+            response = self.client.get("/all-search.json?q=postgresql")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json["charms"], ["charm"])
+        self.assertEqual(response.json["bundles"], ["bundle"])
+        self.assertEqual(response.json["topics"], [{"id": 1}])
+        self.assertEqual(response.json["docs"], [])
+        self.assertTrue(response.json["docs_unavailable"])
+        search_cache.set.assert_not_called()
+        docs_cache.set.assert_not_called()
+
+        response = self.client.get("/all-search.json?q=postgresql")
+        self.assertNotIn("docs_unavailable", response.json)
+        self.assertEqual(
+            response.json["docs"],
+            [{"domain": public_url, "path": "/3.6/tutorial/"}],
+        )
+
+    @responses.activate
+    @patch("webapp.search.views.search_bundles", return_value=["bundle"])
+    @patch("webapp.search.views.search_charms", return_value=["charm"])
+    @patch("webapp.search.views.redis_cache")
+    @patch("webapp.search.logic.redis_cache")
+    def test_forum_outage_with_and_without_docs(
+        self, cache, search_cache, charms, bundles
+    ):
+        cache.get.return_value = search_cache.get.return_value = None
+        responses.get("https://discourse.charmhub.io/search.json", status=503)
+        docs_url = "https://canonical.com/juju/docs/juju-cli/_/api/v3/search/"
+        responses.get(docs_url, status=502)
+        responses.get(docs_url, json={"results": [{"path": "/3.6/"}]})
+
+        with self.assertLogs("webapp.search.views", level="ERROR"):
+            response = self.client.get("/all-search.json?q=postgresql")
+            recovered = self.client.get("/all-search.json?q=postgresql")
+            forum = self.client.get("/all-topics?q=postgresql")
+
+        for result in (response, recovered):
+            self.assertEqual(result.status_code, 200)
+            self.assertEqual(result.json["charms"], ["charm"])
+            self.assertEqual(result.json["bundles"], ["bundle"])
+            self.assertEqual(result.json["topics"], [])
+            self.assertTrue(result.json["topics_unavailable"])
+        self.assertTrue(response.json["docs_unavailable"])
+        self.assertEqual(recovered.json["docs"][0]["path"], "/3.6/")
+        self.assertEqual(forum.status_code, 502)
+        search_cache.set.assert_not_called()
+
+    @responses.activate
+    @patch("webapp.search.logic.redis_cache")
+    def test_docs_invalid_json(self, cache):
+        cache.get.return_value = None
+        responses.get(
+            "https://canonical.com/juju/docs/juju-cli/_/api/v3/search/",
+            body="<html>Unavailable</html>",
+        )
+        with self.assertLogs("webapp.search.views", level="ERROR"):
+            response = self.client.get("/all-docs?q=postgresql")
+        self.assertEqual(response.status_code, 502)
+        self.assertIn("error", response.json)
+
     @patch("webapp.search.views.search_topics")
     @patch("webapp.search.views.search_docs")
     @patch("webapp.search.views.search_bundles")
