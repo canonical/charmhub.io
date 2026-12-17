@@ -1,13 +1,8 @@
 import { useAtom } from "jotai";
 import { useState, useEffect, SyntheticEvent, FormEvent } from "react";
 import { useParams } from "react-router-dom";
-import {
-  Notification,
-  Row,
-  Col,
-  Button,
-  Icon,
-} from "@canonical/react-components";
+import { Notification, Row, Col } from "@canonical/react-components";
+import { Button, Spinner } from "@canonical/react-ds-global";
 
 import ListingInputField from "./ListingInputField";
 
@@ -86,6 +81,9 @@ function Listing() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (isSaving) {
+      return;
+    }
 
     setShowSuccessNotification(false);
     setShowErrorNotification(false);
@@ -192,31 +190,42 @@ function Listing() {
           </p>
         </Col>
         <Col size={5} className="u-align--right">
-          <Button
-            type="button"
-            appearance="base"
-            disabled={isDisabled()}
-            onClick={() => {
-              setFormData(defaultFormData);
-            }}
-          >
-            Revert
-          </Button>
-          <Button
-            type="submit"
-            appearance="positive"
-            className="is-dark"
-            disabled={isSaving || isDisabled()}
-          >
-            {isSaving ? (
-              <>
-                <Icon name="spinner" className="u-animation--spin" />
-                &nbsp;Saving...
-              </>
-            ) : (
-              <>Save</>
-            )}
-          </Button>
+          <ul className="p-inline-list">
+            <li className="p-inline-list__item">
+              <Button
+                type="button"
+                importance="tertiary"
+                disabled={isDisabled()}
+                onClick={() => {
+                  setFormData(defaultFormData);
+                }}
+              >
+                Revert
+              </Button>
+            </li>
+            <li className="p-inline-list__item">
+              <Button
+                type="submit"
+                anticipation="constructive"
+                importance="primary"
+                disabled={!isSaving && isDisabled()}
+                aria-disabled={isSaving || undefined}
+                aria-busy={isSaving || undefined}
+              >
+                {isSaving ? (
+                  <>
+                    <Spinner />
+                    &nbsp;Saving...
+                  </>
+                ) : (
+                  "Save"
+                )}
+              </Button>
+            </li>
+          </ul>
+          <span className="u-off-screen" role="status">
+            {isSaving ? "Saving..." : ""}
+          </span>
         </Col>
       </Row>
 
