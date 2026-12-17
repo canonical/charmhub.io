@@ -127,7 +127,7 @@
   }
 
   .p-channel-map {
-    margin-inline-end: 1rem;
+    margin-inline-end: var(--dimension-200);
     position: absolute;
     width: calc(100vw - 6rem);
     z-index: 11;
@@ -168,7 +168,7 @@
   }
 
   .p-heading-icon__group {
-    margin-bottom: 1rem;
+    margin-bottom: var(--dimension-200);
   }
 
   .package-card-icons {
@@ -235,7 +235,7 @@
       }
 
       .p-bundle-icons {
-        grid-gap: 0.75rem;
+        grid-gap: var(--dimension-150);
 
         .p-bundle-icon {
           border: 0 none;
@@ -246,7 +246,7 @@
     .p-details-tab__content__body .p-details-tab__content__body__title,
     .p-details-tab__content__body .p-details-tab__content__body__link {
       display: inline;
-      margin-right: 1rem;
+      margin-right: var(--dimension-200);
     }
   }
 
