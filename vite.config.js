@@ -1,10 +1,30 @@
 import react from "@vitejs/plugin-react-swc";
 import { defineConfig, loadEnv } from "vite";
 import autoprefixer from "autoprefixer";
+import postcss from "postcss";
 import prismjsPlugin from "vite-plugin-prismjs-plus";
 import vitePluginDetectInput from "./vitePluginDetectInput";
 
 const env = loadEnv("all", process.cwd());
+
+// The Vanilla adapter also needs to contain CSS imported by legacy React components.
+const vanillaComponentStyles =
+  /node_modules\/@canonical\/(react-components|store-components)\//;
+const layerVanillaComponents = {
+  postcssPlugin: "layer-vanilla-components",
+  Once(root) {
+    const file = root.source?.input?.file ?? "";
+    if (!vanillaComponentStyles.test(file)) {
+      return;
+    }
+
+    const nodes = root.nodes.slice();
+    root.removeAll();
+    const layer = postcss.atRule({ name: "layer", params: "vanilla" });
+    layer.append(nodes);
+    root.append(layer);
+  },
+};
 
 export default defineConfig({
   plugins: [
@@ -36,7 +56,7 @@ export default defineConfig({
       },
     },
     postcss: {
-      plugins: [autoprefixer()],
+      plugins: [layerVanillaComponents, autoprefixer()],
       map: false,
     },
   },

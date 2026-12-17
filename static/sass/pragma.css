@@ -1,0 +1,10 @@
+/* The adapter imports Pragma tokens and confines element styles to .ds components. */
+@import "@canonical/styles/fonts";
+@import "@canonical/styles-vanilla-adapter/adapter.css";
+
+@layer app {
+  /* Some legacy React components set their own font on html and body. */
+  html {
+    font-family: var(--typography-font-family-default);
+  }
+}
