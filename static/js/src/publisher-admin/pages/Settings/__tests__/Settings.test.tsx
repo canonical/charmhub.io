@@ -41,10 +41,10 @@ describe("Settings", () => {
 
     expect(screen.getByText("Published (Unlisted)")).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "canonical/charmhub-listing-review" })
+      screen.getByRole("link", { name: "Open a listing request" })
     ).toHaveAttribute(
       "href",
-      "https://github.com/canonical/charmhub-listing-review"
+      "https://github.com/canonical/charmhub-listing-review/issues/new?template=listing-request.yml"
     );
   });
 });

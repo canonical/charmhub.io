@@ -8,35 +8,36 @@ function ListingGuidance() {
       messageElement="div"
     >
       <p>
-        Unlisted charms do not appear in Charmhub search. Publishers may not
-        change this themselves: listing requires a one-off review by the
-        Charmhub team.
+        Unlisted charms do not appear in search results. To get your charm
+        publicly listed, it needs a stable release and must pass a one-off
+        listing review.
       </p>
       <ol>
         <li>
-          Release at least one revision to a channel with{" "}
-          <code>charmcraft upload</code> and <code>charmcraft release</code>.
-          See{" "}
+          Release a revision to the <code>stable</code> risk of your charm's
+          default track with <code>charmcraft upload</code> and{" "}
+          <code>charmcraft release</code>. Charmhub only shows charms in search
+          once they have a stable release on the default track. See{" "}
           <a href="https://canonical.com/juju/docs/charmcraft/4/howto/manage-charms/#publish-a-charm">
             Charmcraft: Publish a charm
           </a>
           .
         </li>
         <li>
-          Make sure your charm meets the listing requirements: working
-          functionality, automated CI, integration tests and documentation. See{" "}
+          Make sure your charm meets the public listing criteria: it works as
+          intended, CI releases it automatically to an edge channel, and it has
+          integration tests and documentation. See{" "}
           <a href="https://canonical.com/juju/docs/ops/latest/howto/make-your-charm-discoverable/">
             How to make your charm discoverable
           </a>
           .
         </li>
         <li>
-          Open a listing request in{" "}
-          <a href="https://github.com/canonical/charmhub-listing-review">
-            <code>canonical/charmhub-listing-review</code>
-          </a>
-          . This is not a code review. Once it passes, the store team lists your
-          charm.
+          <a href="https://github.com/canonical/charmhub-listing-review/issues/new?template=listing-request.yml">
+            Open a listing request
+          </a>{" "}
+          on GitHub. Once the review confirms that your charm meets the
+          criteria, the store team lists it.
         </li>
       </ol>
     </Notification>

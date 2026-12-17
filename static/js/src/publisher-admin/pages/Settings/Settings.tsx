@@ -24,7 +24,7 @@ function Settings() {
             {statusLabel}{" "}
             <Tooltip
               autoAdjust
-              message="Listed charms appear in Charmhub search results. Unlisted charms can still be deployed by anyone who knows their name."
+              message="Listed charms appear in search results. Unlisted charms can still be deployed by anyone who knows their name."
             >
               <button
                 type="button"
