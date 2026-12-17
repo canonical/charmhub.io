@@ -13,12 +13,15 @@ const vanillaComponentStyles =
 const layerVanillaComponents = {
   postcssPlugin: "layer-vanilla-components",
   Once(root) {
-    if (!vanillaComponentStyles.test(root.source?.input.file ?? "")) {
+    const file = root.source?.input?.file ?? "";
+    if (!vanillaComponentStyles.test(file)) {
       return;
     }
 
+    const nodes = root.nodes.slice();
+    root.removeAll();
     const layer = postcss.atRule({ name: "layer", params: "vanilla" });
-    layer.append(root.nodes.slice());
+    layer.append(nodes);
     root.append(layer);
   },
 };
