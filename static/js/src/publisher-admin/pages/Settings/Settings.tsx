@@ -1,5 +1,6 @@
 import { useAtomValue } from "jotai";
 import { Row, Col } from "@canonical/react-components";
+import ListingGuidance from "./ListingGuidance";
 
 import { packageDataState } from "../../state/atoms";
 import { capitalize } from "../../utils";
@@ -22,6 +23,7 @@ function Settings() {
           <p>{statusLabel}</p>
         </Col>
       </Row>
+      {packageData?.unlisted && <ListingGuidance />}
     </section>
   );
 }
