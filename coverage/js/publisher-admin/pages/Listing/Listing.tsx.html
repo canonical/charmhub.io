@@ -23,16 +23,16 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">79.41% </span>
+                <span class="strong">78.57% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>54/68</span>
+                <span class='fraction'>55/70</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">78.33% </span>
+                <span class="strong">76.66% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>47/60</span>
+                <span class='fraction'>46/60</span>
             </div>
         
             
@@ -44,9 +44,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">79.41% </span>
+                <span class="strong">78.57% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>54/68</span>
+                <span class='fraction'>55/70</span>
             </div>
         
             
@@ -382,13 +382,7 @@
 <a name='L317'></a><a href='#L317'>317</a>
 <a name='L318'></a><a href='#L318'>318</a>
 <a name='L319'></a><a href='#L319'>319</a>
-<a name='L320'></a><a href='#L320'>320</a>
-<a name='L321'></a><a href='#L321'>321</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L320'></a><a href='#L320'>320</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -471,6 +465,9 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">170x</span>
 <span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-yes">3x</span>
@@ -582,8 +579,9 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -706,13 +704,8 @@
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { useAtom } from "jotai";
 import { useState, useEffect, SyntheticEvent, FormEvent } from "react";
 import { useParams } from "react-router-dom";
-import {
-  Notification,
-  Row,
-  Col,
-  Button,
-  Icon,
-} from "@canonical/react-components";
+import { Notification, Row, Col } from "@canonical/react-components";
+import { Button } from "@canonical/react-ds-global";
 &nbsp;
 import ListingInputField from "./ListingInputField";
 &nbsp;
@@ -791,6 +784,9 @@ function Listing() {
 &nbsp;
   const handleSubmit = async (e: FormEvent) =&gt; {
     e.preventDefault();
+    <span class="missing-if-branch" title="if path not taken" >I</span>if (isSaving) {
+<span class="cstat-no" title="statement not covered" >      return;</span>
+    }
 &nbsp;
     setShowSuccessNotification(false);
     setShowErrorNotification(false);
@@ -897,31 +893,32 @@ function Listing() {
           &lt;/p&gt;
         &lt;/Col&gt;
         &lt;Col size={5} className="u-align--right"&gt;
-          &lt;Button
-            type="button"
-            appearance="base"
-            disabled={isDisabled()}
-            onClick={() =&gt; {
-              setFormData(defaultFormData);
-            }}
-          &gt;
-            Revert
-          &lt;/Button&gt;
-          &lt;Button
-            type="submit"
-            appearance="positive"
-            className="is-dark"
-            disabled={isSaving || isDisabled()}
-          &gt;
-            {isSaving ? (
-              &lt;&gt;
-                &lt;Icon name="spinner" className="u-animation--spin" /&gt;
-                &amp;nbsp;Saving...
-              &lt;/&gt;
-            ) : (
-              &lt;&gt;Save&lt;/&gt;
-            )}
-          &lt;/Button&gt;
+          &lt;ul className="p-inline-list"&gt;
+            &lt;li className="p-inline-list__item"&gt;
+              &lt;Button
+                type="button"
+                importance="tertiary"
+                disabled={isDisabled()}
+                onClick={() =&gt; {
+                  setFormData(defaultFormData);
+                }}
+              &gt;
+                Revert
+              &lt;/Button&gt;
+            &lt;/li&gt;
+            &lt;li className="p-inline-list__item"&gt;
+              &lt;Button
+                type="submit"
+                anticipation="constructive"
+                importance="primary"
+                disabled={!isSaving &amp;&amp; isDisabled()}
+                loading={isSaving}
+                loadingLabel="Saving listing"
+              &gt;
+                Save
+              &lt;/Button&gt;
+            &lt;/li&gt;
+          &lt;/ul&gt;
         &lt;/Col&gt;
       &lt;/Row&gt;
 &nbsp;
@@ -1030,7 +1027,7 @@ export default Listing;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-11T22:08:22.918Z
+                at 2026-12-18T22:06:12.131Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>
