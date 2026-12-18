@@ -1,5 +1,5 @@
 import { useAtomValue } from "jotai";
-import { Row, Col, Tooltip, Icon } from "@canonical/react-components";
+import { Row, Col } from "@canonical/react-components";
 import ListingGuidance from "./ListingGuidance";
 
 import { packageDataState } from "../../state/atoms";
@@ -20,20 +20,7 @@ function Settings() {
           <p>Status:</p>
         </Col>
         <Col size={8}>
-          <p>
-            {statusLabel}{" "}
-            <Tooltip
-              autoAdjust
-              message="Listed charms appear in search results. Unlisted charms can still be deployed by anyone who knows their name."
-            >
-              <button
-                type="button"
-                className="p-button--base has-icon is-dense u-no-margin--bottom"
-              >
-                <Icon name="information">About listing status</Icon>
-              </button>
-            </Tooltip>
-          </p>
+          <p>{statusLabel}</p>
         </Col>
       </Row>
       {packageData?.unlisted && <ListingGuidance />}

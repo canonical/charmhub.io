@@ -8,9 +8,10 @@ function ListingGuidance() {
       messageElement="div"
     >
       <p>
-        Unlisted charms do not appear in search results. To get your charm
-        publicly listed, it needs a stable release and must pass a one-off
-        listing review.
+        Unlisted charms do not appear in search results, but anyone who knows
+        their name can deploy a public release. To get your charm publicly
+        listed, it needs a stable release and must pass a one-off listing
+        review.
       </p>
       <ol>
         <li>
