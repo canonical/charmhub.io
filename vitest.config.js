@@ -4,6 +4,11 @@ export default defineConfig({
   css: false,
   plugins: [],
   test: {
+    server: {
+      deps: {
+        inline: ["@canonical/react-ds-global"],
+      },
+    },
     environmentOptions: {
       jsdom: {
         url: "http://localhost.test/",

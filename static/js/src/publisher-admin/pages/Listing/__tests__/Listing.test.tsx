@@ -50,14 +50,8 @@ describe("Listing", () => {
 
   test("disables 'Revert' and 'Save' buttons by default", () => {
     renderComponent(mockPackage);
-    expect(screen.getByRole("button", { name: "Revert" })).toHaveAttribute(
-      "aria-disabled",
-      "true"
-    );
-    expect(screen.getByRole("button", { name: "Save" })).toHaveAttribute(
-      "aria-disabled",
-      "true"
-    );
+    expect(screen.getByRole("button", { name: "Revert" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
   });
 
   test("enables 'Revert' and 'Save' buttons if data changes", async () => {
@@ -74,6 +68,7 @@ describe("Listing", () => {
     await user.type(screen.getByLabelText("Title:"), "Package title");
     await user.click(screen.getByRole("button", { name: "Revert" }));
     expect(screen.getByLabelText("Title:")).toHaveValue(mockPackage.title);
+    expect(global.fetch).not.toHaveBeenCalled();
   });
 
   test("initialises form data correctly", () => {
@@ -120,8 +115,8 @@ describe("Listing", () => {
     const saveButton = screen.getByRole("button", { name: "Save" });
     const revertButton = screen.getByRole("button", { name: "Revert" });
 
-    expect(saveButton).toHaveAttribute("aria-disabled", "true");
-    expect(revertButton).toHaveAttribute("aria-disabled", "true");
+    expect(saveButton).toBeDisabled();
+    expect(revertButton).toBeDisabled();
   });
 
   test("enables Save and Revert buttons after changes", async () => {
