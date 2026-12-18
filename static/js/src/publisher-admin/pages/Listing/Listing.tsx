@@ -2,7 +2,7 @@ import { useAtom } from "jotai";
 import { useState, useEffect, SyntheticEvent, FormEvent } from "react";
 import { useParams } from "react-router-dom";
 import { Notification, Row, Col } from "@canonical/react-components";
-import { Button, Spinner } from "@canonical/react-ds-global";
+import { Button } from "@canonical/react-ds-global";
 
 import ListingInputField from "./ListingInputField";
 
@@ -209,23 +209,13 @@ function Listing() {
                 anticipation="constructive"
                 importance="primary"
                 disabled={!isSaving && isDisabled()}
-                aria-disabled={isSaving || undefined}
-                aria-busy={isSaving || undefined}
+                loading={isSaving}
+                loadingLabel="Saving listing"
               >
-                {isSaving ? (
-                  <>
-                    <Spinner />
-                    &nbsp;Saving...
-                  </>
-                ) : (
-                  "Save"
-                )}
+                Save
               </Button>
             </li>
           </ul>
-          <span className="u-off-screen" role="status">
-            {isSaving ? "Saving..." : ""}
-          </span>
         </Col>
       </Row>
 
