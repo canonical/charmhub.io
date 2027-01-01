@@ -4,7 +4,7 @@ beautifulsoup4==4.15.0
 bleach==6.4.0
 canonicalwebteam.discourse==7.8.0
 canonicalwebteam.image-template==1.9.0
-canonicalwebteam.store-api==8.3.1
+canonicalwebteam.store-api==8.3.3
 canonicalwebteam.docstring-extractor==1.2.0
 canonicalwebteam.flask-vite==0.6.0
 canonicalwebteam.store-llm==0.3.0
@@ -21,7 +21,7 @@ ruamel.yaml==0.19.1
 PyGithub==2.9.1
 ruff==0.14.14
 Flask-Caching==2.4.1
-responses==0.26.2
+responses==0.26.3
 
 # Observability
 opentelemetry-api==1.44.0
